@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5EC8A8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="3ibna 1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>3ibna 1</title>
+<style>
+:root{--main:#5EC8A8;--sec:#C8F1E4;--bg:#F5FBF8;--acc:#FFB88C;--tx:#22403A;--card:#fff;--mut:#5d7a73;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14221e;--sec:#23423a;--card:#1b2e29;--tx:#E6F5EF;--mut:#9dbdb3;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14221e;--sec:#23423a;--card:#1b2e29;--tx:#E6F5EF;--mut:#9dbdb3;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:640px;margin:auto;padding:0 14px 96px}
+h1{font-size:22px;margin:16px 0 2px}h2{font-size:17px;margin:0 0 8px}p{margin:4px 0}.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 1px 6px rgba(34,64,58,.08)}
+button{font:inherit;border:0;border-radius:14px;padding:10px 14px;background:var(--main);color:#14302a;font-weight:600;cursor:pointer}
+button.alt{background:var(--sec);color:var(--tx)}button.acc{background:var(--acc);color:#3b2412}
+button:active{transform:scale(.97)}
+input,textarea{font:inherit;width:100%;padding:10px 12px;border-radius:12px;border:2px solid var(--sec);background:var(--bg);color:var(--tx)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>input{flex:1;min-width:140px}
+.pill{border-radius:99px;padding:8px 12px}.sel{outline:3px solid var(--acc)}
+.big{width:100%;padding:18px;font-size:19px;background:var(--acc);color:#3b2412}
+.item{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--bg);border-radius:12px;margin:6px 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--card);border-top:2px solid var(--sec);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:150px;background:none;color:var(--mut);font-size:12px;padding:6px 2px}nav button.on{color:var(--tx);background:var(--sec)}
+nav span{display:block;font-size:20px}
+.timer{font-size:44px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:var(--sec);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--main);transition:width 1s linear}
+.toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:9;max-width:90%;text-align:center}
+.conf{position:fixed;top:-20px;font-size:24px;z-index:8;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.2}}
+select{font:inherit;padding:10px;border-radius:12px;border:2px solid var(--sec);background:var(--bg);color:var(--tx)}audio{width:100%;margin-top:6px}.ph{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.ph img{width:100%;border-radius:12px;display:block}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav"></nav>
+<script>
+var LOGO='icon-192.png';
+var S,KEY='3ibna1';
+var def={me:'',bf:'',em:'',eb:'',pings:0,days:[],st:[],jokes:[],bucket:[],todos:[],q:0,tab:'home',ch:'',chEnd:0,hearts:0,cal:[],vn:[],ph:[]};
+try{S=Object.assign({},def,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},def)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('Storage is full. Delete an older item first.');return false}}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var Q=['What’s a random thing that made you smile today?','What’s one tiny win you had this week?','If we met tomorrow, what would we do first?','What song is stuck in your head?','What’s something you’re proud of that nobody noticed?','What would your perfect lazy day look like?','What’s a fear you’d like to say out loud?','What’s one dream you haven’t told anyone?','What made you laugh the hardest lately?','What do you need more of right now?'];
+var ENERGY={full:'🔋 Full battery',low:'🪫 Low battery',space:'🌙 Need space',happy:'😊 Happy',excited:'🤩 Excited',calm:'😌 Calm',proud:'🥹 Proud',loved:'🥰 Loved',silly:'🤪 Silly',missing:'🫶 Missing you',sad:'😢 Sad',lonely:'🥺 Lonely',stressed:'😣 Stressed',anxious:'😰 Anxious',overwhelmed:'🤯 Overwhelmed',angry:'😤 Annoyed',sleepy:'😴 Sleepy',hungry:'🍕 Hungry',bored:'🥱 Bored',foggy:'🌫️ Brain fog',focused:'🎯 Focused'};
+var CH=['Start that assignment for 10 minutes','Tidy your desk for 10 minutes','Review one lesson for 10 minutes','Reply to one email for 10 minutes'];
+function toast(m){var d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
+function confetti(){var e=['🎉','✨','💚','🍑','⭐'];for(var i=0;i<24;i++){var s=document.createElement('span');s.className='conf';s.textContent=e[i%5];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(s);setTimeout(function(x){x.remove()}.bind(null,s),2600)}}
+function today(){return new Date().toISOString().slice(0,10)}
+function touch(){var t=today();if(S.days.indexOf(t)<0){S.days.push(t);if(S.days.length>400)S.days.shift()}}
+function streak(){var n=0,d=new Date();for(var i=0;i<400;i++){var k=d.toISOString().slice(0,10);if(S.days.indexOf(k)>=0)n++;else if(i>0)break;d.setDate(d.getDate()-1)}return n}
+function month(){return today().slice(0,7)}
+function twinCount(){return S.st.filter(function(s){return s.twin&&s.d.slice(0,7)===month()}).length}
+function B(){return esc(S.bf||'your bestie')}
+function go(t){S.tab=t;save();render()}
+function act(f){f();save();render()}
+
+function render(){
+ var a=document.getElementById('app');
+ if(!S.me){a.innerHTML='<p style="text-align:center;margin-top:20px"><img src="'+LOGO+'" alt="" style="width:96px;height:96px;border-radius:24px"></p><h1>3ibna 1 💚</h1><p class="mut">A cozy little space for two far-away besties. No pressure, no guilt.</p><div class="card"><h2>Who’s who?</h2><p class="mut">Your name</p><input id="n1"><p class="mut" style="margin-top:10px">Your bestie’s name</p><input id="n2"><p style="margin-top:12px"><button onclick="start()">Let’s go</button></p></div>';document.getElementById('nav').innerHTML='';return}
+ var tabs=[['home','🏠','Home'],['twins','👯','Twins'],['together','🤝','Together'],['week','📅','Week'],['vault','🤡','Vault']];
+ document.getElementById('nav').innerHTML=tabs.map(function(t){return'<button class="'+(S.tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('');
+ a.innerHTML=({home:home,twins:twins,together:together,week:week,vault:vault})[S.tab]();
+ if(S.tab==='together')tick();
+}
+function start(){var a=document.getElementById('n1').value.trim(),b=document.getElementById('n2').value.trim();if(!a)return toast('Add your name first');S.me=a;S.bf=b||'Bestie';save();render()}
+
+function energyRow(who,label){return'<p class="mut">'+label+'</p><div class="row">'+Object.keys(ENERGY).map(function(k){return'<button class="pill alt '+(S[who]===k?'sel':'')+'" onclick="act(function(){S.'+who+'=\''+k+'\'})">'+ENERGY[k]+'</button>'}).join('')+'</div>'}
+function home(){
+ var twin=S.em&&S.em===S.eb,s=streak();
+ return'<div class="row" style="margin-top:16px"><img src="'+LOGO+'" alt="3ibna 1" style="width:56px;height:56px;border-radius:14px"><div><h1 style="margin:0">Hi '+esc(S.me)+' 💚</h1><p class="mut">Welcome to 3ibna 1. Nothing here is a chore.</p></div></div>'
+ +(twin?'<div class="card" style="background:var(--acc);color:#3b2412"><h2>👯 Twin mode</h2>'+(S.em==='low'?'Low battery, rest together.':'You both feel '+ENERGY[S.em].split(' ').slice(1).join(' ').toLowerCase()+'. 3ibna wahed!')+'</div>':'')
+ +'<div class="card"><h2>Are you there? 👀</h2><p class="mut">One tap to check on '+B()+'. If they’re around, they answer with a heart. No pressure if they’re not.</p><button class="big" onclick="ping()">👀 Are you there?</button><div class="row" style="margin-top:8px"><button class="alt" onclick="heart()">💚 Yes, I’m here</button></div><p class="mut">Asked '+S.pings+' · hearts '+(S.hearts||0)+'</p></div>'
+ +'<div class="card"><h2>How are you feeling?</h2>'+energyRow('em','You')+energyRow('eb',B()+' (update when they tell you)')+'</div>'
+ +'<div class="card"><h2>Gentle streak 🌱</h2><p>'+(s?s+' day'+(s>1?'s':'')+' of showing up together':'Ready whenever you are')+'</p><p class="mut">Missed days never reset your love. '+S.days.length+' days total.</p></div>'
+ +'<div class="card"><h2>Oops button</h2><p class="mut">Missed a call or a reply? Skip the guilt spiral.</p><button class="alt" onclick="sorry()">🙈 I forgot, I’m sorry</button></div>'
+ +'<div class="card"><button class="alt" onclick="theme()">🌓 Light / dark</button></div>';
+}
+function ping(){S.pings++;touch();save();toast('👀 Sent: are you there?');render()}
+function heart(){S.hearts=(S.hearts||0)+1;touch();save();confetti();toast('💚 Heart sent: I’m here');render()}
+function sorry(){var m='Hey '+(S.bf||'you')+' 💚 I forgot, I’m so sorry! My brain wandered off. Thinking of you though. Can we catch up soon?';try{navigator.clipboard.writeText(m);toast('Copied. Paste it in your chat 💚')}catch(e){toast(m)}}
+function theme(){var r=document.documentElement,d=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches);r.setAttribute('data-theme',d?'light':'dark')}
+
+function twins(){
+ var n=twinCount(),list=S.st.slice(-6).reverse();
+ return'<h1>👯 Twin zone</h1>'
+ +'<div class="card"><h2>Share a struggle</h2><div class="row"><input id="sg" placeholder="I forgot my assignment again…"><button onclick="addSt(false)">Post</button></div>'
+ +list.map(function(s,i){var idx=S.st.length-1-i;return'<div class="item"><span>'+esc(s.t)+'<br><span class="mut">'+esc(s.w)+(s.twin?' · 3ibna wahed! 👯':'')+'</span></span>'+(s.twin?'':'<button class="acc pill" onclick="same('+idx+')">3ibna wahed</button>')+'</div>'}).join('')
+ +'<p class="mut">Tap “3ibna wahed” when you have the same problem. No long reply needed.</p></div>'
+ +'<div class="card"><h2>Same-problem counter</h2><p style="font-size:30px;margin:0">'+n+'</p><p class="mut">'+(n?'You were twins '+n+' time'+(n>1?'s':'')+' this month 👯':'No twin moments yet this month')+'</p></div>'
+ +'<div class="card"><h2>Twin challenge</h2><p class="mut">Same small task, same time. Pair it with a body doubling call.</p>'+CH.map(function(c){return'<div class="item"><span>'+esc(c)+'</span><button class="pill alt" onclick="startCh(\''+esc(c)+'\')">Pick</button></div>'}).join('')+'<p class="mut">Picked tasks start in the Together tab.</p></div>';
+}
+function addSt(tw){var i=document.getElementById('sg');if(!i.value.trim())return;S.st.push({t:i.value.trim(),w:S.me,twin:false,d:today()});touch();save();render()}
+function same(i){S.st[i].twin=true;S.st[i].d=today();touch();save();confetti();toast('3ibna wahed! 👯');render()}
+function startCh(c){S.ch=c;S.chEnd=Date.now()+600000;S.tab='together';save();render()}
+
+function together(){
+ return'<h1>🤝 Together</h1>'
+ +'<div class="card"><h2>Body doubling room</h2><p class="mut">Both work on your own thing, side by side. Open a call in your usual app, then start the timer so nobody loses track of time.</p>'
+ +'<div class="timer" id="tm">--:--</div><div class="bar"><i id="br" style="width:0"></i></div><p class="mut" id="tl" style="text-align:center">'+(S.ch?esc(S.ch):'Pick a length')+'</p>'
+ +'<div class="row" style="margin-top:8px">'+[10,25,45].map(function(m){return'<button class="alt pill" onclick="startT('+m+')">'+m+' min</button>'}).join('')+'<button class="pill alt" onclick="act(function(){S.chEnd=0;S.ch=\'\'})">Stop</button></div></div>'
+ +voiceCard()+'<div class="card"><h2>Question card</h2><p style="font-size:18px">'+Q[S.q%Q.length]+'</p><button class="alt" onclick="act(function(){S.q=Math.floor(Math.random()*Q.length)})">🎲 Another one</button></div>'
+ +'<div class="card"><h2>Shared to-do (small wins)</h2><div class="row"><input id="td" placeholder="One tiny thing…"><button onclick="addTd()">Add</button></div>'
+ +S.todos.map(function(t,i){return'<div class="item"><span>'+(t.done?'✅ ':'⬜ ')+esc(t.t)+'</span><span><button class="alt pill" onclick="doneTd('+i+')">'+(t.done?'Undo':'Done!')+'</button> <button class="alt pill" onclick="act(function(){S.todos.splice('+i+',1)})">✕</button></span></div>'}).join('')+'</div>';
+}
+var TMR=0,tEnd=0,tTot=0;
+function startT(m){S.chEnd=Date.now()+m*60000;S.ch=S.ch||m+' min focus';tTot=m*60000;save();render()}
+function tick(){
+ clearInterval(TMR);
+ function u(){var tm=document.getElementById('tm');if(!tm){clearInterval(TMR);return}
+  var left=S.chEnd-Date.now();
+  if(!S.chEnd){tm.textContent='--:--';return}
+  if(left<=0){tm.textContent='00:00';var l=S.ch;S.chEnd=0;S.ch='';touch();save();confetti();toast('Time! You did it 🎉');clearInterval(TMR);return}
+  var tot=tTot||600000,s=Math.ceil(left/1000);
+  tm.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  document.getElementById('br').style.width=Math.min(100,100-left/tot*100)+'%'}
+ u();TMR=setInterval(u,1000)}
+function addTd(){var i=document.getElementById('td');if(!i.value.trim())return;S.todos.push({t:i.value.trim(),done:false});save();render()}
+function doneTd(i){S.todos[i].done=!S.todos[i].done;if(S.todos[i].done){touch();confetti();toast('Small win! 🎉')}save();render()}
+
+function vault(){
+ return'<h1>🤡 Vault</h1>'
+ +'<div class="card"><h2>Inside joke vault</h2><div class="row"><input id="jk" placeholder="Our saying or funny moment…"><button onclick="addL(\'jokes\',\'jk\')">Save</button></div>'
+ +S.jokes.map(function(j,i){return'<div class="item"><span>😂 '+esc(j)+'</span><button class="alt pill" onclick="act(function(){S.jokes.splice('+i+',1)})">✕</button></div>'}).join('')+'</div>'
+ +'<div class="card"><h2>Bucket list for when we meet</h2><div class="row"><input id="bk" placeholder="Trip, concert, restaurant…"><button onclick="addL(\'bucket\',\'bk\')">Add</button></div>'
+ +S.bucket.map(function(j,i){return'<div class="item"><span>✨ '+esc(j)+'</span><button class="alt pill" onclick="act(function(){S.bucket.splice('+i+',1)})">✕</button></div>'}).join('')+'</div>'
+ +'<div class="card"><h2>📸 Memory wall</h2><input id="pc" placeholder="Caption (optional)"><p style="margin:8px 0"><input type="file" accept="image/*" onchange="photoAdd(this)"></p><div class="ph">'+(S.ph.length?S.ph.map(function(p,i){return{p:p,i:i}}).reverse().map(function(x){return'<div><img alt="" src="'+esc(x.p.u)+'"><p class="mut">'+esc(x.p.c||'')+' '+esc(x.p.d)+' <button class="alt pill" onclick="act(function(){S.ph.splice('+x.i+',1)})">✕</button></p></div>'}).join(''):'<p class="mut">Add your first memory 💚</p>')+'</div></div>'
+ +'<p class="mut">Everything is saved on this device only for now.</p>';
+}
+function addL(k,id){var i=document.getElementById(id);if(!i.value.trim())return;S[k].push(i.value.trim());touch();save();render()}
+var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function dow(){return (new Date().getDay()+6)%7}
+function who(w){return w==='both'?'Both 👯':(w==='bf'?S.bf:S.me)}
+function week(){
+ var td=dow();
+ return'<h1>📅 Our week</h1><div class="card"><h2>Add a task</h2><input id="wt" placeholder="Task or plan…"><div class="row" style="margin-top:8px"><select id="wd">'+DAYS.map(function(d,i){return'<option value="'+i+'"'+(i===td?' selected':'')+'>'+d+'</option>'}).join('')+'</select><select id="ww"><option value="me">'+esc(S.me)+'</option><option value="bf">'+esc(S.bf)+'</option><option value="both">Both 👯</option></select><button onclick="addW()">Add</button></div></div>'
+ +DAYS.map(function(d,i){var l=S.cal.map(function(t,k){return{t:t,k:k}}).filter(function(x){return x.t.day===i});
+  return'<div class="card"'+(i===td?' style="border:2px solid var(--main)"':'')+'><h2>'+d+(i===td?' · today':'')+'</h2>'+(l.length?l.map(function(x){return'<div class="item"><span>'+(x.t.done?'✅ ':'⬜ ')+esc(x.t.t)+' <span class="mut">· '+esc(who(x.t.w))+'</span></span><span><button class="alt pill" onclick="doneW('+x.k+')">'+(x.t.done?'Undo':'Done!')+'</button> <button class="alt pill" onclick="act(function(){S.cal.splice('+x.k+',1)})">✕</button></span></div>'}).join(''):'<p class="mut">Free ✨</p>')+'</div>'}).join('');
+}
+function addW(){var i=document.getElementById('wt');if(!i.value.trim())return;S.cal.push({t:i.value.trim(),day:+document.getElementById('wd').value,w:document.getElementById('ww').value,done:false});touch();save();render()}
+function doneW(k){S.cal[k].done=!S.cal[k].done;if(S.cal[k].done){touch();confetti();toast('Done! 🎉')}save();render()}
+var REC,rT=0,rS=0;
+function voiceCard(){
+ return'<div class="card"><h2>🎙️ Voice notes</h2><p class="mut">Up to 60 seconds. Easier than typing.</p><div class="row"><button id="rb" onclick="recTog()">⏺ Record</button><span id="rt" class="mut"></span></div>'
+ +S.vn.map(function(v,i){return{v:v,i:i}}).reverse().map(function(x){return'<div class="item" style="flex-wrap:wrap"><span class="mut">🎧 '+esc(x.v.w)+' · '+esc(x.v.d)+'</span><button class="alt pill" onclick="act(function(){S.vn.splice('+x.i+',1)})">✕</button><audio controls src="'+esc(x.v.u)+'"></audio></div>'}).join('')+'</div>';
+}
+function recTog(){
+ if(REC&&REC.state==='recording'){REC.stop();return}
+ if(!navigator.mediaDevices||!window.MediaRecorder)return toast('Recording isn’t supported in this browser');
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+  var ch=[];REC=new MediaRecorder(st);rS=Date.now();
+  REC.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
+  REC.onstop=function(){clearInterval(rT);st.getTracks().forEach(function(t){t.stop()});
+   var fr=new FileReader();fr.onload=function(){S.vn.push({u:fr.result,w:S.me,d:new Date().toLocaleString()});if(S.vn.length>8)S.vn.shift();touch();if(!save())S.vn.pop();render()};fr.readAsDataURL(new Blob(ch,{type:REC.mimeType}))};
+  REC.start();
+  rT=setInterval(function(){var s=Math.round((Date.now()-rS)/1000),b=document.getElementById('rb'),t=document.getElementById('rt');if(b)b.textContent='⏹ Stop';if(t)t.textContent=s+'s / 60s';if(s>=60)REC.stop()},500);
+ }).catch(function(){toast('Microphone blocked. Allow it in your browser settings.')});
+}
+function photoAdd(inp){var f=inp.files[0];if(!f)return;var cap=document.getElementById('pc').value.trim(),r=new FileReader();
+ r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  S.ph.push({u:c.toDataURL('image/jpeg',.6),c:cap,d:today()});touch();if(!save())S.ph.pop();render()};im.src=r.result};r.readAsDataURL(f)}
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+render();
+</script>
+</body>
+</html>
